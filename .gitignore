@@ -1,0 +1,10 @@
+.venv/
+runs/
+data/syn_train/
+data/syn_val/
+data/words_ru.txt
+preview.jpg
+*.onnx
+!models/*.onnx
+__pycache__/
+.pytest_cache/
