@@ -35,7 +35,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def load_recognizer(model_dir: Path, device: str = 'cpu'):
+def load_recognizer(model_dir: Path, device: str = 'cpu', engine: str = 'onnx',
+                    onnx_model: Path | None = None):
+    """onnx — без paddle (быстро и легко), paddle — исходный пайплайн."""
+    if engine == 'onnx':
+        sys.path.insert(0, str(Path(__file__).parent))
+        from onnx_engine import OnnxRecognizer  # noqa: PLC0415
+
+        model = onnx_model or (Path(__file__).parent.parent / 'models' / 'rec_fp32.onnx')
+        return OnnxRecognizer(ref=model_dir, model=model)
+
     sys.path.insert(0, str(model_dir))
     import os
 
@@ -49,6 +58,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--model-dir', type=Path, default=Path('paddle_ref'))
     ap.add_argument('--device', default='cpu')
+    ap.add_argument('--engine', choices=('onnx', 'paddle'), default='onnx',
+                    help='onnx — без paddle, быстро; paddle — исходный пайплайн')
+    ap.add_argument('--onnx-model', type=Path,
+                    help='путь к ONNX-модели (по умолчанию models/rec_fp32.onnx)')
     ap.add_argument('--port', type=int, default=8061)
     ap.add_argument('--host', default='127.0.0.1')
     ap.add_argument('--lexicon', type=Path,
@@ -66,7 +79,8 @@ def main() -> None:
     for sub in ('images', 'dataset'):
         (log_dir / sub).mkdir(parents=True, exist_ok=True)
 
-    recognizer = load_recognizer(args.model_dir.resolve(), args.device)
+    recognizer = load_recognizer(args.model_dir.resolve(), args.device,
+                                 args.engine, args.onnx_model)
     fixer = None
     if args.lexicon:
         from postcorrect import LexiconFixer
@@ -143,6 +157,14 @@ def main() -> None:
                 self._json(200, {'ok': True, 'saved': bool(correct and image.exists())})
             except Exception as exc:  # noqa: BLE001
                 self._json(400, {'error': str(exc)})
+
+    # первый вызов после старта всегда медленный (инициализация графа onnxruntime):
+    # прогреваем сразу, чтобы первая живая капча не ждала секунду
+    try:
+        recognizer.predict([np.full((90, 250, 3), 130, dtype=np.uint8)])
+        print('прогрев при старте: готово', flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print(f'прогрев не удался: {exc}', flush=True)
 
     if args.keep_warm > 0:
         import threading
