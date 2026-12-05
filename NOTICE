@@ -1,0 +1,19 @@
+Сторонние компоненты и происхождение модели
+===========================================
+
+`ocr_ref/rectifier.py`, `ocr_ref/recognition_transforms.py`,
+`ocr_ref/experiments/recognition_v2/frozen_config.json` и
+`ocr_ref/PaddleOCR/models/.../ppocr_keys.txt` взяты из проекта
+hh-ru-captcha (код автора этого репозитория).
+
+Архитектура распознавателя и словарь символов — из PaddleOCR
+(https://github.com/PaddlePaddle/PaddleOCR), лицензия Apache-2.0.
+Файл `PaddleOCR/LICENSE` приложен, если он есть в `ocr_ref/`.
+
+Веса модели (`rec_fp32.onnx`, `rec_int8.onnx`) — дообученный на синтетике
+чекпойнт PP-OCRv5 eslav mobile rec. Они распространяются в разделе Releases
+этого репозитория, а не в git, и покрываются лицензией MIT вместе с кодом,
+насколько это позволяет лицензия исходной архитектуры (Apache-2.0).
+
+Изображения реальных капч в репозиторий не входят: они принадлежат hh.ru
+и использовались только для локальной проверки качества.
