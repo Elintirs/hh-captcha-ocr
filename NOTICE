@@ -1,6 +1,10 @@
 Сторонние компоненты и происхождение модели
 ===========================================
 
+`src/onnx_engine.py` — перенос декодирования (CTC, beam search) и
+препроцессинга из `recognition_model.py` проекта hh-ru-captcha на
+onnxruntime, без paddle.
+
 `ocr_ref/rectifier.py`, `ocr_ref/recognition_transforms.py`,
 `ocr_ref/experiments/recognition_v2/frozen_config.json` и
 `ocr_ref/PaddleOCR/models/.../ppocr_keys.txt` взяты из проекта
