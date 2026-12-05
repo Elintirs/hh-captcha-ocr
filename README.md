@@ -59,6 +59,30 @@ min_confidence = 0.97
 Порядок: локальный OCR → vision-модель → окно/терминал. Если сервис лежит
 или не уверен, всё работает как раньше.
 
+## Если не хочется править утилиту
+
+Сервис можно вызвать из своего скрипта и подменить обработчик капчи, не меняя
+код hh-applicant-tool:
+
+```python
+import base64, json, urllib.request
+from hh_applicant_tool import HHApplicantTool
+
+
+def solve_local(image: bytes) -> str:
+    req = urllib.request.Request(
+        'http://127.0.0.1:8061/solve',
+        data=json.dumps({'image': base64.b64encode(image).decode()}).encode(),
+        headers={'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        return json.loads(resp.read().decode())['text']
+
+
+tool = HHApplicantTool()
+tool._solve_captcha = lambda image: solve_local(image) or tool._solve_captcha(image)
+tool.run(['apply-vacancies'])
+```
+
 ## HTTP-контракт
 
 - `GET /health` → `{"ok": true}`
