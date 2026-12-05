@@ -8,7 +8,7 @@ hh-ru-captcha (код автора этого репозитория).
 
 Архитектура распознавателя и словарь символов — из PaddleOCR
 (https://github.com/PaddlePaddle/PaddleOCR), лицензия Apache-2.0.
-Файл `PaddleOCR/LICENSE` приложен, если он есть в `ocr_ref/`.
+Текст лицензии: https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE
 
 Веса модели (`rec_fp32.onnx`, `rec_int8.onnx`) — дообученный на синтетике
 чекпойнт PP-OCRv5 eslav mobile rec. Они распространяются в разделе Releases

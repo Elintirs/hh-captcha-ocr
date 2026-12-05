@@ -20,7 +20,6 @@ from typing import Any
 
 import cv2
 import numpy as np
-from rapidfuzz.distance import Levenshtein
 
 RUSSIAN = ' абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
 
